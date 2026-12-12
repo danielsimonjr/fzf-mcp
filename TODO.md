@@ -15,10 +15,10 @@ Open work and recently-done, for continuity. Pairs with `AGENTS.md` / `MEMORY.md
       notice "Published by hand"; it checks the tag, install, type check, build, tests and package
       files, and waits for the version on npm (`scripts/check-npm-registry.mjs`). A manual run checks a
       tag name and never publishes.
-- [ ] **`sbom.json` describes version 1.1.2; `package.json` says 2.1.0.** No script, workflow or
+- [x] **`sbom.json` describes version 1.1.2; `package.json` says 2.1.0.** No script, workflow or
       document writes or reads the file. Regenerate it, and add a gate that fails when the file and
-      `package.json` name different versions. This is a separate change: the `Publish` fix does not
-      touch the file.
+      `package.json` name different versions. The `Publish` fix did not touch the file. Done: `bun run sbom` writes the file (2.1.0, 9 components),
+      `bun run check:sbom` checks it, and the `CI` and `Publish` workflows run the check.
 - [ ] **Restart Claude Code** to load the re-synced `servers\src` copy into the running
       MCP. `%USERPROFILE%\servers\src\fzf-mcp\index.js` matches `main` as of 2026-07-22;
       a restart activates it. Re-sync it again after any future `index.js` change.

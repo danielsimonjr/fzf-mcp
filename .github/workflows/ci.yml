@@ -48,6 +48,11 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
 
+      # sbom.json is written by `bun run sbom`. A version bump that does not write it again leaves
+      # a bill of materials for an old release. This check reads two files and needs no build.
+      - name: sbom.json names the version in package.json
+        run: bun run check:sbom
+
       # BUNDLE PARITY. plugin/bundle/index.cjs is a COMMITTED artifact that the Claude Code
       # plugin runs directly. It had no build script at all until this migration, so
       # nothing could tell whether it still matched src/. Rebuilding and checking for
