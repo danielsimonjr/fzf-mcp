@@ -61,6 +61,22 @@ fuzzy finder plus `findstr`/`grep` for content search. Tools: `fuzzy_search_file
 - Verify a push by SHA, not exit code:
   `git rev-parse HEAD` == `git ls-remote origin -h refs/heads/main | cut -f1`.
 
+## Publishing
+
+`.github/workflows/publish.yml` checks each `v*` tag. It stops when the tag does not match the
+`package.json` version. It installs, type-checks, builds, tests and packs the package
+(`npm pack --dry-run`: `package.json`, `main` and `bin` must be in it).
+
+- With the repository secret `NPM`, a tag push also publishes a version that is not on npm yet, with provenance.
+- Without the secret, the package is published by hand. The run then publishes nothing. It waits up to
+  `REGISTRY_WAIT_MINUTES` for the version on npm, warns when it is still absent, and ends green with the
+  notice "Published by hand". A lookup error that is not a 404 fails the run.
+- A manual run (`workflow_dispatch`) takes a `tag` input and a branch whose `package.json` holds that
+  version. It runs the same checks and never publishes. It fails when the version is absent on npm, so
+  run it after a hand publish to confirm the release.
+- `scripts/check-npm-registry.mjs` does the registry lookup. Exit 0: on npm. Exit 2: absent. Exit 1: the
+  lookup failed.
+
 ## Sanity checks before commit
 
 ```bash

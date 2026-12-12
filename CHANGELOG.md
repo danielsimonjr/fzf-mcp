@@ -10,6 +10,9 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- **The `Publish` workflow ends green when the repository has no `NPM` secret.** The repository has no secret and releases are published by hand, so the first step would exit 1 on every `v*` tag. Now the job maps the secret to a true or false value, prints "set" or "unset", and never prints the secret. Without the secret it still refuses a tag that differs from `package.json`, installs, type-checks, builds, runs the tests and packs the package (`npm pack --dry-run`; `package.json`, `main` and `bin` must be in it). It then waits up to `REGISTRY_WAIT_MINUTES` (10) for the version on npm and ends with the notice "Published by hand" and a step summary. A version that is still absent after the wait is a warning, not a failure, and a lookup error that is not a 404 fails the run. With the secret, a tag push publishes as before. The install, type check, build and test steps now also run when the version is already on npm and the run cannot publish.
+- **A manual run of `Publish` checks a tag and never publishes.** The new `workflow_dispatch` trigger takes a tag name and runs the same checks on the selected branch. It fails when the version is absent on npm, so run it after a hand publish to confirm the release. `scripts/check-npm-registry.mjs` does the registry lookup for both runs. It exits 0 when the version is on npm, 2 when it is absent and 1 when the lookup fails. `tests/test_check_npm_registry.js` pins the three exit codes, the wait and the command line.
+
 - **The Dependabot bun.lock workflow no longer leaves a PR BLOCKED.** GitHub holds the
   `pull_request` runs that the workflow's lockfile push triggers at `action_required`, and a
   `workflow_dispatch` run never reaches the PR's required checks. The workflow now approves the
