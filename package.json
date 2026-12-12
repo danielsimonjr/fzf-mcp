@@ -20,6 +20,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun run build && bun run bundle && node --test tests/*.js",
     "bundle": "node scripts/bundle.mjs",
+    "check:sbom": "node scripts/check-sbom-version.mjs",
+    "sbom": "npm exec --yes --package=@cyclonedx/cyclonedx-npm@4.2.1 -- cyclonedx-npm --ignore-npm-errors --output-file sbom.json",
     "prepublishOnly": "bun run build"
   },
   "keywords": [
