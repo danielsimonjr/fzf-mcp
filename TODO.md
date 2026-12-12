@@ -5,6 +5,17 @@ Open work and recently-done, for continuity. Pairs with `AGENTS.md` / `MEMORY.md
 
 ## Open
 
+- [ ] **The `Publish` workflow fails on every version tag.** The repository has no `NPM` secret
+      and releases are published by hand. The first step of `.github/workflows/publish.yml` exits 1
+      when the secret is empty, so the first tag after `v2.1.0` would end red. Make the workflow end
+      green with a notice that says the package is published by hand. It must still check the tag
+      against `package.json`, install, type-check, build and test the package, and look up the
+      version on npm. It must publish as before when the secret is set. A manual run with a tag name
+      must check the release and never publish.
+- [ ] **`sbom.json` describes version 1.1.2; `package.json` says 2.1.0.** No script, workflow or
+      document writes or reads the file. Regenerate it, and add a gate that fails when the file and
+      `package.json` name different versions. This is a separate change: the `Publish` fix does not
+      touch the file.
 - [ ] **Restart Claude Code** to load the re-synced `servers\src` copy into the running
       MCP. `%USERPROFILE%\servers\src\fzf-mcp\index.js` matches `main` as of 2026-07-22;
       a restart activates it. Re-sync it again after any future `index.js` change.
