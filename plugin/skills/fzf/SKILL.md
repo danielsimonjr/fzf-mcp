@@ -7,7 +7,7 @@ description: "Playbook for the fzf-mcp server: fuzzy finding. Use when the user 
 
 A judgment layer over the `fzf-mcp` server's 3 tools — fuzzy, typo-tolerant matching backed by [fzf](https://github.com/junegunn/fzf), the command-line fuzzy finder. This skill adds no tools of its own: every action below is one of the server's existing MCP tools. Its job is to steer you toward the right tool for the shape of the input (a list you already have vs. a directory tree vs. file contents), and to flag when fzf is the wrong choice because an indexed/exact lookup would be faster.
 
-**Skill root**: this skill ships inside the `fzf-mcp` plugin (repo `danielsimonjr/fzf-mcp`, `skills/fzf/`). Slash trigger: `/fzf`.
+**Skill root**: this skill ships inside the `fzf-mcp` plugin (repo `danielsimonjr/fzf-mcp`, `plugin/skills/fzf/`). Slash trigger: `/fzf`.
 
 ## Tool map
 

@@ -5,10 +5,12 @@ making changes. Pairs with `TODO.md` (open work).
 
 ## What this is
 
-MCP server (`@danielsimonjr/fzf-mcp`, CommonJS, Windows-primary) that wraps the `fzf`
-fuzzy finder plus `findstr`/`grep` for content search. Tools: `fuzzy_search_files`,
-`fuzzy_search_content`, `fuzzy_filter`. `install-fzf.js` (postinstall) downloads the
-`fzf` binary into `bin/`.
+MCP server (`@danielsimonjr/fzf-mcp`, TypeScript compiled to CommonJS, Windows-primary)
+that wraps the `fzf` fuzzy finder plus `findstr`/`grep` for content search. Tools:
+`fuzzy_search_files`, `fuzzy_search_content`, `fuzzy_filter`. `scripts/postinstall.mjs`
+(postinstall) runs the compiled `dist/install-fzf.js` — source `src/install-fzf.ts` — to
+download the `fzf` binary beside it; the installed plugin instead runs the committed
+`plugin/bundle/bin/fzf.exe`.
 
 ## The things that bite
 
@@ -30,8 +32,8 @@ fuzzy finder plus `findstr`/`grep` for content search. Tools: `fuzzy_search_file
 3. **CRLF churn — normalize to LF before staging.** (`.gitattributes` now enforces LF,
    but existing working-tree flips may linger.) Before staging an edited file:
    ```bash
-   tr -d '\r' < index.js > index.js.tmp && mv -f index.js.tmp index.js
-   git diff HEAD --stat -- index.js   # should be tiny
+   tr -d '\r' < src/index.ts > src/index.ts.tmp && mv -f src/index.ts.tmp src/index.ts
+   git diff HEAD --stat -- src/index.ts   # should be tiny
    ```
    Confirm a suspected EOL flip with `git diff HEAD --ignore-all-space -- <file>`
    (empty = pure EOL). **Stage narrowly** — never `git add -A`.
@@ -40,8 +42,9 @@ fuzzy finder plus `findstr`/`grep` for content search. Tools: `fuzzy_search_file
    `spawn("findstr")` lets `CreateProcess` search the CWD first (binary planting).
    - fzf: `resolveFzfPath()` requires an absolute `FZF_PATH` or probes known absolute
      locations, and throws instead of a bare name. Resolved lazily (at spawn time).
-   - archive extract (`install-fzf.js`): uses absolute `%SystemRoot%\System32\tar.exe`.
-   - **Still bare (tracked in TODO):** `findstr`/`grep` in `runSearchCommand`.
+   - archive extract (`src/install-fzf.ts`): uses absolute `%SystemRoot%\System32\tar.exe`.
+   - `findstr` resolves to `%SystemRoot%\System32\findstr.exe` (`fc48e5c`). Unix `grep`
+     stays bare on purpose: `execvp` does not search the CWD.
 
 5. **Content search is injection-safe — keep it that way.** `buildContentSearchCommand`
    returns `{cmd, args}`; `runSearchCommand` uses `spawn(cmd, args, {shell:false})`.
@@ -56,7 +59,8 @@ fuzzy finder plus `findstr`/`grep` for content search. Tools: `fuzzy_search_file
 
 ## Testing & git
 
-- Tests: `node --test tests/*.js` (Node built-in runner; no deps).
+- Tests: `bun run test` — build, bundle, then `node --test tests/*.js` (Node built-in
+  runner; the five test files add no dependencies).
 - `main` has branch protection: build matrix `[ubuntu-latest, windows-latest]`.
 - Verify a push by SHA, not exit code:
   `git rev-parse HEAD` == `git ls-remote origin -h refs/heads/main | cut -f1`.

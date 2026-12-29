@@ -1,3 +1,5 @@
+> Archived 2026-12-28: completed (evidence: 8f0dd91 + release 03faf73 in this repo; 0dead20 + 7b588d9 time-mcp, 02f1a73 + e4f5df3 gmail-mcp, c76907f + 6c87945 everything-mcp).
+
 # Four Companion Skills Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
