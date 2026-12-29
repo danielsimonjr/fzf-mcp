@@ -8,7 +8,7 @@ Model Context Protocol (MCP) server for [fzf](https://github.com/junegunn/fzf), 
 
 ## Features
 
-n🎁 **Self-Contained**: fzf binary automatically downloaded and bundled during installation - **no manual setup required!**
+- 🎁 **Self-Contained**: fzf binary automatically downloaded and bundled during installation - **no manual setup required!**
 
 - **Fuzzy File Search**: Search for files recursively using fzf's fuzzy matching
 - **List Filtering**: Filter any list of items with fuzzy matching
@@ -174,7 +174,7 @@ Search within file contents using fuzzy matching.
 ## Companion skill
 
 This plugin ships a companion skill, `fzf` (`fzf-mcp:fzf`, slash trigger
-`/fzf`), at `skills/fzf/SKILL.md`. It's a judgment layer over the 3 tools
+`/fzf`), at `plugin/skills/fzf/SKILL.md`. It's a judgment layer over the 3 tools
 above — no new tools of its own — that steers you toward `fuzzy_filter` for
 a list already in hand, `fuzzy_search_files` / `fuzzy_search_content` for
 filesystem walks, and flags when an indexed lookup (`everything-mcp`) would
@@ -237,11 +237,14 @@ fzf uses a sophisticated fuzzy matching algorithm that:
 
 ### fzf Not Found
 
-**Error:** `Failed to execute fzf: spawn fzf ENOENT`
+**Error:** `fzf binary not found. Set the FZF_PATH environment variable to the absolute path of the fzf executable (see .mcp.json), or install fzf.`
 
 **Solution:**
-1. Ensure fzf is installed: `fzf --version`
-2. Add fzf to your PATH, or set `FZF_PATH` environment variable in MCP config
+1. Install fzf (`winget install junegunn.fzf`), or let the install step fetch it.
+2. Or set `FZF_PATH` in the MCP config. The value must be an **absolute** path — a
+   relative or bare name is rejected on purpose (binary-planting defense).
+3. Layout: a published install keeps the binary at `dist/bin/fzf.exe`; the Claude Code
+   plugin ships `plugin/bundle/bin/fzf.exe`.
 
 ### No Results Found
 
@@ -257,10 +260,12 @@ fzf uses a sophisticated fuzzy matching algorithm that:
 
 ### Windows-Specific Issues
 
-**Issue:** File listing commands fail
+**Issue:** File listing returns nothing in a large tree
 
 **Solution:**
-The server tries multiple commands (`dir`, `find`, `ls`) and uses the first that succeeds. Ensure at least one is available in your PATH.
+File listing uses Node's `fs` directly — no `dir`/`ls` subprocess — so a missing shell
+command is not the cause. Check that the directory exists and is readable, and that
+on-demand cloud stubs (OneDrive, iCloud, Dropbox) are materialized before you search.
 
 ## Development
 
@@ -269,15 +274,15 @@ The server tries multiple commands (`dir`, `find`, `ls`) and uses the first that
 git clone https://github.com/danielsimonjr/fzf-mcp.git
 cd fzf-mcp
 
-# Install dependencies
-npm install
-
-# Make executable
-chmod +x index.js
-
-# Test locally
-node index.js
+bun install        # dependencies (Bun is the dev toolchain)
+bun run build      # compile src/*.ts to dist/
+bun run bundle     # regenerate the committed plugin/bundle/index.cjs
+bun run test       # build, bundle, then the node --test suite
+node dist/index.js # run the server locally (stdio)
 ```
+
+CI rebuilds the bundle and fails when the committed `plugin/bundle/index.cjs` does not
+match `src/`, so always commit the output of `bun run bundle` alongside a source change.
 
 ## Contributing
 
@@ -307,7 +312,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## Recent updates
 
-See [CHANGELOG.md](CHANGELOG.md) for recent changes — shell-injection regression coverage added.
+See [CHANGELOG.md](CHANGELOG.md) for recent changes.
 
 ---
 
