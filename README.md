@@ -32,6 +32,8 @@ npx @danielsimonjr/fzf-mcp
 ### Global Installation
 ```bash
 npm install -g @danielsimonjr/fzf-mcp
+# or
+bun add -g @danielsimonjr/fzf-mcp
 ```
 
 ### From Source
